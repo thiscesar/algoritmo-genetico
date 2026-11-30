@@ -1,3 +1,5 @@
+package tela;
+
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -7,24 +9,14 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
 import java.util.Locale;
+import ag.*;
 
-/**
- * Responsabilidade: perguntar ao usuário os parâmetros do AG.
- * Os campos com setinhas já têm mínimo e máximo, então não aceitam
- * valores fora das faixas do enunciado.
- */
-public final class TelaParametros {
+public class TelaParametros {
+    private static String[] TAXAS_MUTACAO = { "0.5", "0.6", "0.7", "0.8", "0.9", "1.0" }; // em %
 
-    private static final String[] TAXAS_MUTACAO = { "0.5", "0.6", "0.7", "0.8", "0.9", "1.0" }; // em %
-
-    private TelaParametros() {
-    }
-
-    /** Abre o formulário e devolve os parâmetros escolhidos, ou null se cancelar. */
     public static Parametros perguntar(Parametros atual) {
         Parametros[] resposta = new Parametros[1];
         try {
-            // janelas do Swing devem ser criadas na thread do Swing
             SwingUtilities.invokeAndWait(() -> resposta[0] = mostrar(atual));
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -33,7 +25,6 @@ public final class TelaParametros {
     }
 
     private static Parametros mostrar(Parametros atual) {
-        //                                                    valor inicial, mínimo, máximo, passo
         JSpinner populacao = new JSpinner(new SpinnerNumberModel(atual.tamanhoPopulacao(), 100, 10000, 10));
         JSpinner geracoes = new JSpinner(new SpinnerNumberModel(atual.maxGeracoes(), 50, 10000, 10));
         JSpinner intervalo = new JSpinner(new SpinnerNumberModel((int) Math.round(atual.intervaloGeracao() * 100), 1, 100, 5));

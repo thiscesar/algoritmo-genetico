@@ -1,27 +1,20 @@
+package ag;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Responsabilidade: guardar o grafo do trabalho e responder "quanto custa ir de A até B?".
- * Ligações que não existem custam CUSTO_INFINITO, assim uma rota impossível
- * continua sendo uma rota válida para o AG, só que muito cara.
- * Não sabe nada de algoritmo genético nem de desenho.
- */
-public final class Grafo {
-    public static final double CUSTO_INFINITO = 99999;
+public class Grafo {
+    public static double CUSTO_INFINITO = 99999;
+    private static int ID_DEPOSITO = 1;
 
-    private static final int ID_DEPOSITO = 1;
+    public record Aresta(Cidade a, Cidade b, double peso) {}
 
-    /** Uma ligação que existe no grafo (usada para desenhar). */
-    public record Aresta(Cidade a, Cidade b, double peso) {
-    }
-
-    private final Map<Integer, Cidade> cidades = new LinkedHashMap<>(); // id -> cidade
-    private final double[][] custos; // custos[idA][idB]
-    private final List<Aresta> arestas = new ArrayList<>();
+    private Map<Integer, Cidade> cidades = new LinkedHashMap<>(); // id -> cidade
+    private double[][] custos; // custos[idA][idB]
+    private List<Aresta> arestas = new ArrayList<>();
 
     private Grafo(int maiorId) {
         custos = new double[maiorId + 1][maiorId + 1];
@@ -30,11 +23,7 @@ public final class Grafo {
         }
     }
 
-    /**
-     * O grafo do enunciado (atividade-ag-pcv.pdf).
-     * As posições (x, y) já são em pixels da tela e imitam o desenho do PDF.
-     */
-    public static Grafo doTrabalho() {
+    public static Grafo gerarPadrao() {
         Grafo g = new Grafo(14);
 
         g.adicionarCidade(1, 80, 380);
@@ -77,7 +66,6 @@ public final class Grafo {
         cidades.put(id, new Cidade(id, x, y));
     }
 
-    /** O grafo não é direcionado: A -> B custa o mesmo que B -> A. */
     private void adicionarAresta(int idA, int idB, double peso) {
         custos[idA][idB] = peso;
         custos[idB][idA] = peso;

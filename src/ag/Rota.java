@@ -1,26 +1,14 @@
+package ag;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Um indivíduo: uma ordem de visita às cidades.
- *
- * Responsabilidade: representar uma rota e dizer o quão boa ela é.
- * Ela NÃO sabe nada de seleção, cruzamento ou mutação.
- *
- * O cromossomo guarda só as cidades do MEIO (todas menos o depósito).
- * O depósito (nó 1) é fixo: entra no começo e no fim na hora de calcular o custo.
- * Assim nenhum operador genético consegue tirar o 1 da ponta.
- *
- * É imutável: depois de criada, a ordem nunca muda. Para "alterar" uma rota,
- * cria-se uma nova. Por isso o custo pode ser calculado uma única vez,
- * no construtor.
- */
-public final class Rota {
-    private final Grafo grafo;
-    private final List<Cidade> cidades; // só o meio: sem o depósito
-    private final double custo;
+public class Rota {
+    private Grafo grafo;
+    private List<Cidade> cidades; // sem deposito (comeco e fim removidos)
+    private double custo;
 
     public Rota(Grafo grafo, List<Cidade> cidades) {
         this.grafo = grafo;

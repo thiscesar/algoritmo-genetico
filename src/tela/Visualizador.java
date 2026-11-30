@@ -1,3 +1,5 @@
+package tela;
+
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -13,6 +15,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.List;
+import ag.*;
 
 /**
  * Responsabilidade: mostrar na tela a evolução do algoritmo e conversar com o usuário.
@@ -22,29 +25,29 @@ import java.util.List;
  */
 public class Visualizador extends JPanel implements Acompanhamento {
     // opções da pergunta do início de cada geração (enunciado: todos, ou só os 10 ou 20 melhores)
-    private static final String[] OPCOES = { "Não", "10 melhores", "20 melhores", "Todas", "Não perguntar mais" };
-    private static final int[] QUANTOS = { 0, 10, 20, Integer.MAX_VALUE };
+    private static String[] OPCOES = { "Não", "10 melhores", "20 melhores", "Todas", "Não perguntar mais" };
+    private static int[] QUANTOS = { 0, 10, 20, Integer.MAX_VALUE };
 
-    private static final int RAIO = 18;           // raio dos círculos das cidades
-    private static final int TOPO_GRAFICO = 650;  // onde começa o gráfico de custo
-    private static final int ALTURA_GRAFICO = 140;
+    private static int RAIO = 18;           // raio dos círculos das cidades
+    private static int TOPO_GRAFICO = 650;  // onde começa o gráfico de custo
+    private static int ALTURA_GRAFICO = 140;
 
-    private static final Color FUNDO = new Color(24, 24, 32);
-    private static final Color COR_ARESTA = new Color(85, 85, 105);
-    private static final Color COR_ROTA = new Color(90, 170, 255);
-    private static final Color COR_IMPOSSIVEL = new Color(235, 80, 80);
-    private static final Color COR_DEPOSITO = new Color(235, 150, 150);
-    private static final Color COR_TEXTO = new Color(230, 230, 240);
-    private static final Color COR_VERDE = new Color(120, 220, 140);
+    private static Color FUNDO = new Color(24, 24, 32);
+    private static Color COR_ARESTA = new Color(85, 85, 105);
+    private static Color COR_ROTA = new Color(90, 170, 255);
+    private static Color COR_IMPOSSIVEL = new Color(235, 80, 80);
+    private static Color COR_DEPOSITO = new Color(235, 150, 150);
+    private static Color COR_TEXTO = new Color(230, 230, 240);
+    private static Color COR_VERDE = new Color(120, 220, 140);
 
-    private final Grafo grafo;
-    private final int pausaMs;
-    private final Controle controle = new Controle();
-    private final List<Double> historico = new ArrayList<>(); // custo da melhor rota a cada geração
-    private final JButton start = new JButton("Start");
-    private final JButton parar = new JButton("Parar");
-    private final JButton avancar = new JButton("Avançar");
-    private final JButton reiniciar = new JButton("Reiniciar");
+    private Grafo grafo;
+    private int pausaMs;
+    private Controle controle = new Controle();
+    private List<Double> historico = new ArrayList<>(); // custo da melhor rota a cada geração
+    private JButton start = new JButton("Start");
+    private JButton parar = new JButton("Parar");
+    private JButton avancar = new JButton("Avançar");
+    private JButton reiniciar = new JButton("Reiniciar");
     private JFrame janela;
     private Rota melhorRota;
     private int geracao;

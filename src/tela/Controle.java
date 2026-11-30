@@ -1,3 +1,5 @@
+package tela;
+
 /**
  * Responsabilidade: decidir quando o algoritmo pode seguir para a próxima geração.
  * Os botões mudam o estado; a thread do algoritmo pergunta "posso continuar?".

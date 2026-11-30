@@ -1,3 +1,5 @@
+package ag;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -6,12 +8,9 @@ import java.util.List;
  * Mexem numa lista de cidades (o cromossomo) entre as posições i e j.
  * Não sorteia nada: quem escolhe as posições é o AlgoritmoGenetico.
  */
-public final class Mutacao {
+public class Mutacao {
 
     public enum Tipo { TROCA, INVERSAO }
-
-    private Mutacao() {
-    }
 
     /**
      * Troca as cidades das posições i e j.

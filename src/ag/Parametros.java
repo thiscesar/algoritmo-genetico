@@ -1,3 +1,5 @@
+package ag;
+
 /**
  * Responsabilidade: guardar a configuração escolhida pelo usuário.
  * Taxas são guardadas como fração (0.70 = 70%). Semente 0 = aleatória.

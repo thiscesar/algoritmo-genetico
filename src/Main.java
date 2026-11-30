@@ -1,22 +1,19 @@
+import ag.*;
+import tela.*;
+
 import java.util.Random;
 
-/**
- * Responsabilidade: montar o problema, configurar o algoritmo e escolher como mostrar o resultado.
- * Não contém nenhuma lógica do algoritmo genético nem de desenho.
- */
 public class Main {
     public static void main(String[] args) {
-        // 1. o problema: o grafo do enunciado, saindo e voltando ao nó 1
-        Grafo grafo = Grafo.doTrabalho();
+        Grafo grafo = Grafo.gerarPadrao();
 
-        // 2. a configuração: o usuário escolhe, partindo dos valores padrão
         Parametros parametros = TelaParametros.perguntar(Parametros.padrao());
         if (parametros == null) {
-            System.exit(0); // cancelou
+            System.exit(0);
         }
 
-        // 3. a tela (600 ms de pausa entre gerações, para dar tempo de ver a evolução)
-        Visualizador tela = Visualizador.abrir(grafo, 600);
+        int pausaEntreGeracoes = 600;
+        Visualizador tela = Visualizador.abrir(grafo, pausaEntreGeracoes);
 
         // 4. cada volta do laço é uma execução; o botão Reiniciar começa a próxima
         while (true) {

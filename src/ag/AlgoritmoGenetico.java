@@ -1,3 +1,5 @@
+package ag;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -10,10 +12,10 @@ import java.util.Random;
  * Não desenha nada: quem quiser acompanhar o progresso passa um Acompanhamento.
  */
 public class AlgoritmoGenetico {
-    public static final int GERACOES_EXTRAS = 20; // quantas a mais quando o usuário pede para seguir
+    public static int GERACOES_EXTRAS = 20; // quantas a mais quando o usuário pede para seguir
 
-    private final Parametros p;
-    private final Random random;
+    private Parametros p;
+    private Random random;
 
     public AlgoritmoGenetico(Parametros p, Random random) {
         this.p = p;

@@ -1,3 +1,5 @@
+package tela;
+
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -6,15 +8,13 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import ag.*;
 
 /**
  * Responsabilidade: mostrar os indivíduos de uma geração (rota e custo) numa tabela,
  * do melhor para o pior. Serve para acompanhar a convergência.
  */
-public final class TelaPopulacao {
-
-    private TelaPopulacao() {
-    }
+public class TelaPopulacao {
 
     /** Mostra os "quantos" melhores (ou todos) e espera o usuário fechar. */
     public static void mostrar(Component pai, int geracao, List<Rota> populacao, int quantos) {

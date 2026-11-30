@@ -1,3 +1,5 @@
+package ag;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,12 +10,9 @@ import java.util.Map;
  * Não sorteia nada: quem escolhe os pontos de corte é o AlgoritmoGenetico.
  * Trabalha só com o cromossomo (as cidades do meio), então o depósito nunca sai da ponta.
  */
-public final class Cruzamento {
+public class Cruzamento {
 
     public enum Tipo { PMX, CX }
-
-    private Cruzamento() {
-    }
 
     // ---------- PMX ----------
 
