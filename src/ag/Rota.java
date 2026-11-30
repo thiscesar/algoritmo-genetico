@@ -22,12 +22,10 @@ public class Rota {
         return new Rota(grafo, copia);
     }
 
-    /** Uma nova rota no mesmo grafo, com outra ordem. Usado pelos operadores genéticos. */
     public Rota comOrdem(List<Cidade> novaOrdem) {
         return new Rota(grafo, novaOrdem);
     }
 
-    /** depósito -> 1ª -> ... -> última -> depósito. Ligação inexistente soma CUSTO_INFINITO. */
     private double calcularCusto() {
         double total = 0;
         List<Cidade> caminho = getCaminhoCompleto();
@@ -46,7 +44,6 @@ public class Rota {
         return 1.0 / custo;
     }
 
-    /** Possível = não usa nenhuma ligação inexistente. */
     public boolean isPossivel() {
         return custo < Grafo.CUSTO_INFINITO;
     }
@@ -59,12 +56,10 @@ public class Rota {
         return cidades.get(posicao);
     }
 
-    /** Só o cromossomo (as cidades do meio). */
     public List<Cidade> getCidades() {
         return cidades; // seguro: a lista não pode ser modificada
     }
 
-    /** O caminho de verdade: com o depósito no começo e no fim. */
     public List<Cidade> getCaminhoCompleto() {
         List<Cidade> caminho = new ArrayList<>();
         caminho.add(grafo.getDeposito());
@@ -73,7 +68,6 @@ public class Rota {
         return caminho;
     }
 
-    /** Ex.: "1,2,3,4,9,10,14,13,12,8,1" */
     public String caminhoComoTexto() {
         String texto = "";
         for (Cidade c : getCaminhoCompleto()) {

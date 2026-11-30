@@ -12,7 +12,7 @@ import java.util.Locale;
 import ag.*;
 
 public class TelaParametros {
-    private static String[] TAXAS_MUTACAO = { "0.5", "0.6", "0.7", "0.8", "0.9", "1.0" }; // em %
+    private static String[] TAXAS_MUTACAO = { "0.5", "0.6", "0.7", "0.8", "0.9", "1.0" };
 
     public static Parametros perguntar(Parametros atual) {
         Parametros[] resposta = new Parametros[1];

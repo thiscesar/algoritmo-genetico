@@ -17,19 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 import ag.*;
 
-/**
- * Responsabilidade: mostrar na tela a evolução do algoritmo e conversar com o usuário.
- * Desenha o grafo com a melhor rota destacada e um gráfico do custo ao longo das gerações;
- * pergunta se quer ver a população e se quer seguir mais gerações.
- * Não sabe nada sobre como o algoritmo funciona: só implementa o Acompanhamento.
- */
 public class Visualizador extends JPanel implements Acompanhamento {
-    // opções da pergunta do início de cada geração (enunciado: todos, ou só os 10 ou 20 melhores)
+    // opções da pergunta do inicio de cada geração
     private static String[] OPCOES = { "Não", "10 melhores", "20 melhores", "Todas", "Não perguntar mais" };
     private static int[] QUANTOS = { 0, 10, 20, Integer.MAX_VALUE };
 
-    private static int RAIO = 18;           // raio dos círculos das cidades
-    private static int TOPO_GRAFICO = 650;  // onde começa o gráfico de custo
+    private static int RAIO = 18; // raio dos circulos das cidades
+    private static int TOPO_GRAFICO = 650;  // onde começa o grafico
     private static int ALTURA_GRAFICO = 140;
 
     private static Color FUNDO = new Color(24, 24, 32);
@@ -61,14 +55,13 @@ public class Visualizador extends JPanel implements Acompanhamento {
         setBackground(FUNDO);
     }
 
-    /** Cria a janela. Antes de cada execução, chame prepararNovaExecucao. */
     public static Visualizador abrir(Grafo grafo, int pausaMs) {
         Visualizador visualizador = new Visualizador(grafo, pausaMs);
         SwingUtilities.invokeLater(() -> {
             JFrame janela = new JFrame();
             visualizador.janela = janela;
             janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            janela.setResizable(false); // o desenho usa posições fixas em pixels
+            janela.setResizable(false);
             janela.add(visualizador, BorderLayout.CENTER);
             janela.add(visualizador.criarBotoes(), BorderLayout.SOUTH);
             janela.pack();
@@ -78,7 +71,6 @@ public class Visualizador extends JPanel implements Acompanhamento {
         return visualizador;
     }
 
-    /** Limpa a tela e volta os botões ao início: parado, esperando Start ou Avançar. */
     public void prepararNovaExecucao(String titulo) {
         controle.reiniciarEstado();
         naThreadDoSwing(() -> {
@@ -95,12 +87,10 @@ public class Visualizador extends JPanel implements Acompanhamento {
         });
     }
 
-    /** Depois do fim da execução: espera o usuário apertar Reiniciar. */
     public void aguardarReinicio() {
         controle.aguardarReinicio();
     }
 
-    /** Antes de cada geração: espera o Start/Avançar e pergunta se quer ver a população. */
     @Override
     public void inicioDaGeracao(int geracao, List<Rota> populacao) {
         controle.aguardarVez(); // se estiver parado, espera aqui até Start ou Avançar
@@ -149,7 +139,6 @@ public class Visualizador extends JPanel implements Acompanhamento {
         return resposta[0];
     }
 
-    /** O AG terminou: mostra a melhor rota em destaque. */
     public void mostrarResultado(Rota melhor) {
         SwingUtilities.invokeLater(() -> {
             melhorRota = melhor;

@@ -10,7 +10,8 @@ public class Grafo {
     public static double CUSTO_INFINITO = 99999;
     private static int ID_DEPOSITO = 1;
 
-    public record Aresta(Cidade a, Cidade b, double peso) {}
+    public record Aresta(Cidade a, Cidade b, double peso) {
+    }
 
     private Map<Integer, Cidade> cidades = new LinkedHashMap<>(); // id -> cidade
     private double[][] custos; // custos[idA][idB]
@@ -80,12 +81,10 @@ public class Grafo {
         return custo(a, b) < CUSTO_INFINITO;
     }
 
-    /** O nó 1: toda rota começa e termina nele. */
     public Cidade getDeposito() {
         return cidades.get(ID_DEPOSITO);
     }
 
-    /** As cidades que o AG vai embaralhar: todas menos o depósito. */
     public List<Cidade> getCidadesVisitaveis() {
         List<Cidade> visitaveis = new ArrayList<>(cidades.values());
         visitaveis.remove(getDeposito());

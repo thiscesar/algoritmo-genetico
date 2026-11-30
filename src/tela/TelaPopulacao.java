@@ -10,13 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import ag.*;
 
-/**
- * Responsabilidade: mostrar os indivíduos de uma geração (rota e custo) numa tabela,
- * do melhor para o pior. Serve para acompanhar a convergência.
- */
 public class TelaPopulacao {
-
-    /** Mostra os "quantos" melhores (ou todos) e espera o usuário fechar. */
     public static void mostrar(Component pai, int geracao, List<Rota> populacao, int quantos) {
         List<Rota> ordenada = new ArrayList<>(populacao);
         ordenada.sort(Comparator.comparingDouble(Rota::custo));
@@ -30,12 +24,12 @@ public class TelaPopulacao {
         }
 
         JTable tabela = new JTable(linhas, colunas);
-        tabela.setEnabled(false); // só para ver, sem editar
+        tabela.setEnabled(false); // so para ver, sem editar
         JScrollPane rolagem = new JScrollPane(tabela);
         rolagem.setPreferredSize(new Dimension(550, 400));
 
         JOptionPane.showMessageDialog(pai, rolagem,
-                "Geração " + geracao + " - " + n + " de " + populacao.size() + " indivíduos",
+                "Geração " + geracao + " - " + n + " de " + populacao.size() + " individuos",
                 JOptionPane.PLAIN_MESSAGE);
     }
 }

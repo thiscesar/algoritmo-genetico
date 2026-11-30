@@ -6,13 +6,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Responsabilidade: fazer a população de rotas evoluir.
- * Aqui ficam as etapas do AG: seleção, cruzamento, mutação e nova geração.
- * Não desenha nada: quem quiser acompanhar o progresso passa um Acompanhamento.
- */
 public class AlgoritmoGenetico {
-    public static int GERACOES_EXTRAS = 20; // quantas a mais quando o usuário pede para seguir
+    public static int GERACOES_EXTRAS = 20;
 
     private Parametros p;
     private Random random;
@@ -22,10 +17,6 @@ public class AlgoritmoGenetico {
         this.random = random;
     }
 
-    /**
-     * Roda o AG até o máximo de gerações. Nesse ponto pergunta se quer seguir
-     * mais 20 (e pergunta de novo a cada novo limite). Devolve a melhor rota.
-     */
     public Rota executar(Grafo grafo, Acompanhamento acompanhamento) {
         List<Rota> populacao = populacaoInicial(grafo);
         Rota melhor = melhorDe(populacao);
@@ -54,25 +45,21 @@ public class AlgoritmoGenetico {
         for (int i = 0; i < p.tamanhoPopulacao(); i++) {
             populacao.add(Rota.aleatoria(grafo, random));
         }
+
         return populacao;
     }
 
-    /**
-     * Intervalo de geração: só essa fração da população é trocada por filhos.
-     * O resto é a elite (os melhores da geração atual), que passa direto.
-     * Ex.: 100 indivíduos e intervalo 60% -> 40 de elite + 60 filhos novos.
-     */
     private List<Rota> proximaGeracao(List<Rota> atual) {
         int tamanho = p.tamanhoPopulacao();
         int quantidadeFilhos = (int) Math.round(p.intervaloGeracao() * tamanho);
         quantidadeFilhos = Math.min(quantidadeFilhos, tamanho - 1); // sempre sobra pelo menos 1 de elite
 
-        // elitismo: ordena do menor para o maior custo e mantém os primeiros
+        // elitismo - ordena do menor para o maior custo e mantém os primeiros
         List<Rota> ordenada = new ArrayList<>(atual);
         ordenada.sort(Comparator.comparingDouble(Rota::custo));
         List<Rota> nova = new ArrayList<>(ordenada.subList(0, tamanho - quantidadeFilhos));
 
-        // o resto é preenchido com filhos (os pais podem ser qualquer um da geração atual)
+        // o resto é preenchido com filhos (os pais podem ser qualquer um da geraçãoatual)
         while (nova.size() < tamanho) {
             Rota pai1 = torneio(atual);
             Rota pai2 = torneio(atual);
@@ -85,7 +72,6 @@ public class AlgoritmoGenetico {
         return nova;
     }
 
-    /** Seleção por torneio: sorteia algumas rotas e devolve a melhor. */
     private Rota torneio(List<Rota> populacao) {
         Rota melhor = null;
         for (int i = 0; i < p.tamanhoTorneio(); i++) {
@@ -97,10 +83,6 @@ public class AlgoritmoGenetico {
         return melhor;
     }
 
-    /**
-     * Com chance "taxa de cruzamento" os pais cruzam (PMX ou CX) e geram 2 filhos novos;
-     * senão, os 2 filhos são cópias dos pais.
-     */
     private List<Rota> cruzar(Rota pai1, Rota pai2) {
         if (random.nextDouble() >= p.taxaCruzamento()) {
             return List.of(pai1, pai2);
@@ -121,10 +103,6 @@ public class AlgoritmoGenetico {
         return Cruzamento.pmx(pai1, pai2, inicio, fim);
     }
 
-    /**
-     * Mutação gene a gene: cada posição tem chance "taxa de mutação" de sofrer
-     * a mutação (troca ou inversão) junto com outra posição sorteada.
-     */
     private Rota mutar(Rota rota) {
         List<Cidade> cidades = new ArrayList<>(rota.getCidades());
         for (int i = 0; i < cidades.size(); i++) {
