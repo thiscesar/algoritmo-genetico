@@ -1,68 +1,155 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
-import java.util.Set;
-import java.util.function.BiConsumer;
 
 /**
  * Responsabilidade: fazer a população de rotas evoluir.
  * Aqui ficam todos os operadores genéticos: seleção, cruzamento e mutação.
- * Não imprime nada: quem quiser acompanhar o progresso passa um "ouvinte".
+ * Não imprime nada: quem quiser acompanhar o progresso passa um Acompanhamento.
  */
 public class AlgoritmoGenetico {
+    /** Critério CONVERGENCIA: para quando essa fração da população for a mesma rota. */
+    public static final double CONVERGENCIA_PARADA = 0.80;
+    /** Critério CONVERGENCIA: trava de segurança, caso a população nunca convirja. */
+    public static final int LIMITE_SEGURANCA = 1000;
+    /** Critério LIMITE_DE_GERACOES: quantas gerações a mais rodam cada vez que o usuário pede. */
+    public static final int GERACOES_EXTRAS = 20;
+
+    /** O enunciado pede um critério OU outro; o usuário escolhe qual. */
+    public enum CriterioParada {
+        LIMITE_DE_GERACOES("Limite de gerações (+20)"),
+        CONVERGENCIA("Convergência (80% iguais)");
+
+        private final String rotulo;
+
+        CriterioParada(String rotulo) {
+            this.rotulo = rotulo;
+        }
+
+        @Override
+        public String toString() {
+            return rotulo;
+        }
+    }
+
+    /** O que o algoritmo devolve no fim: a melhor rota e por que parou. */
+    public record Resultado(Rota melhor, int geracoes, double convergencia, CriterioParada motivo) {
+    }
+
     private final int tamanhoPopulacao;
-    private final int geracoes;
+    private final int maxGeracoes;
+    private final double intervaloGeracao;
+    private final double taxaCruzamento;
     private final double taxaMutacao;
     private final int tamanhoTorneio;
+    private final Cruzamento.Tipo tipoCruzamento;
+    private final Mutacao.Tipo tipoMutacao;
+    private final CriterioParada criterioParada;
     private final Random random;
 
-    public AlgoritmoGenetico(int tamanhoPopulacao, int geracoes, double taxaMutacao,
-            int tamanhoTorneio, Random random) {
-        this.tamanhoPopulacao = tamanhoPopulacao;
-        this.geracoes = geracoes;
-        this.taxaMutacao = taxaMutacao;
-        this.tamanhoTorneio = tamanhoTorneio;
+    public AlgoritmoGenetico(Parametros p, Random random) {
+        this.tamanhoPopulacao = p.tamanhoPopulacao();
+        this.maxGeracoes = p.maxGeracoes();
+        this.intervaloGeracao = p.intervaloGeracao();
+        this.taxaCruzamento = p.taxaCruzamento();
+        this.taxaMutacao = p.taxaMutacao();
+        this.tamanhoTorneio = p.tamanhoTorneio();
+        this.tipoCruzamento = p.tipoCruzamento();
+        this.tipoMutacao = p.tipoMutacao();
+        this.criterioParada = p.criterioParada();
         this.random = random;
     }
 
     /**
-     * Roda o algoritmo e devolve a melhor rota encontrada.
-     * O ouvinte é chamado ao fim de cada geração com (número da geração, melhor
-     * rota).
+     * Roda o algoritmo até o critério de parada escolhido:
+     * - CONVERGENCIA: para quando CONVERGENCIA_PARADA da população for a mesma rota
+     *   (com LIMITE_SEGURANCA gerações como trava, para nunca rodar para sempre);
+     * - LIMITE_DE_GERACOES: para em maxGeracoes, mas pergunta se quer seguir mais
+     *   GERACOES_EXTRAS (e pergunta de novo a cada novo limite).
+     *
+     * O acompanhamento é avisado no início e no fim de cada geração e
+     * consultado no limite de gerações.
      */
-    public Rota executar(List<Cidade> cidades, BiConsumer<Integer, Rota> aoFimDaGeracao) {
-        List<Rota> populacao = populacaoInicial(cidades);
+    public Resultado executar(Grafo grafo, Acompanhamento acompanhamento) {
+        List<Rota> populacao = populacaoInicial(grafo);
+        int limite = criterioParada == CriterioParada.CONVERGENCIA ? LIMITE_SEGURANCA : maxGeracoes;
+        int g = 0;
 
-        for (int g = 1; g <= geracoes; g++) {
+        while (true) {
+            g++;
+            acompanhamento.inicioDaGeracao(g, List.copyOf(populacao)); // cópia: quem recebe não altera a nossa
             populacao = proximaGeracao(populacao);
-            aoFimDaGeracao.accept(g, melhorDe(populacao));
-        }
+            Rota melhor = melhorDe(populacao);
+            acompanhamento.fimDaGeracao(g, melhor);
 
-        return melhorDe(populacao);
+            double convergencia = convergencia(populacao);
+            if (criterioParada == CriterioParada.CONVERGENCIA) {
+                if (convergencia >= CONVERGENCIA_PARADA) {
+                    return new Resultado(melhor, g, convergencia, CriterioParada.CONVERGENCIA);
+                }
+                if (g == limite) { // trava de segurança: não pergunta, só para
+                    return new Resultado(melhor, g, convergencia, CriterioParada.LIMITE_DE_GERACOES);
+                }
+            } else if (g == limite) {
+                if (!acompanhamento.seguirMaisGeracoes(g)) {
+                    return new Resultado(melhor, g, convergencia, CriterioParada.LIMITE_DE_GERACOES);
+                }
+                limite += GERACOES_EXTRAS;
+            }
+        }
+    }
+
+    /**
+     * Fração da população ocupada pela rota mais repetida (0.0 a 1.0).
+     * Rota e rota ao contrário contam como a mesma (ver Rota.chaveCiclo).
+     */
+    public static double convergencia(List<Rota> populacao) {
+        Map<String, Integer> contagem = new HashMap<>();
+        int maisRepetida = 0;
+        for (Rota r : populacao) {
+            int vezes = contagem.merge(r.chaveCiclo(), 1, Integer::sum);
+            maisRepetida = Math.max(maisRepetida, vezes);
+        }
+        return (double) maisRepetida / populacao.size();
     }
 
     // ---------- etapas do algoritmo ----------
 
-    private List<Rota> populacaoInicial(List<Cidade> cidades) {
+    private List<Rota> populacaoInicial(Grafo grafo) {
         List<Rota> populacao = new ArrayList<>();
         for (int i = 0; i < tamanhoPopulacao; i++) {
-            populacao.add(Rota.aleatoria(cidades, random));
+            populacao.add(Rota.aleatoria(grafo, random));
         }
         return populacao;
     }
 
+    /**
+     * Intervalo de geração: só essa fração da população é trocada por filhos.
+     * O resto é a elite (os melhores da geração atual), que passa direto.
+     * Ex.: 100 indivíduos e intervalo 0.4 -> 60 de elite + 40 filhos novos.
+     */
     private List<Rota> proximaGeracao(List<Rota> atual) {
-        List<Rota> nova = new ArrayList<>();
-        nova.add(melhorDe(atual)); // elitismo: a melhor passa direto
+        int quantidadeFilhos = (int) Math.round(intervaloGeracao * tamanhoPopulacao);
+        quantidadeFilhos = Math.min(quantidadeFilhos, tamanhoPopulacao - 1); // sempre sobra 1 de elite
 
+        // elitismo: ordena do menor para o maior custo e mantém os primeiros
+        List<Rota> ordenada = new ArrayList<>(atual);
+        ordenada.sort(Comparator.comparingDouble(Rota::custo));
+        List<Rota> nova = new ArrayList<>(ordenada.subList(0, tamanhoPopulacao - quantidadeFilhos));
+
+        // os lugares que sobraram são dos filhos (os pais podem ser qualquer um da geração atual)
         while (nova.size() < tamanhoPopulacao) {
             Rota pai1 = torneio(atual);
             Rota pai2 = torneio(atual);
-            Rota filho = mutar(cruzar(pai1, pai2));
-            nova.add(filho);
+            for (Rota filho : cruzar(pai1, pai2)) {
+                if (nova.size() < tamanhoPopulacao) { // o 2º filho pode não caber
+                    nova.add(mutar(filho));
+                }
+            }
         }
         return nova;
     }
@@ -81,10 +168,20 @@ public class AlgoritmoGenetico {
         return melhor;
     }
 
-    /** Order Crossover (OX): trecho do pai 1 + ordem relativa do pai 2. */
-    private Rota cruzar(Rota pai1, Rota pai2) {
-        int n = pai1.tamanho();
+    /**
+     * Com chance "taxaCruzamento" os pais cruzam (PMX ou CX) e geram 2 filhos novos;
+     * senão, os 2 filhos são cópias dos pais.
+     */
+    private List<Rota> cruzar(Rota pai1, Rota pai2) {
+        if (random.nextDouble() >= taxaCruzamento) {
+            return List.of(pai1, pai2); // sem cruzamento: cópias (Rota é imutável)
+        }
+        if (tipoCruzamento == Cruzamento.Tipo.CX) {
+            return Cruzamento.cx(pai1, pai2);
+        }
 
+        // PMX: sorteia os 2 pontos de corte
+        int n = pai1.tamanho();
         int inicio = random.nextInt(n);
         int fim = random.nextInt(n);
         if (inicio > fim) {
@@ -92,40 +189,31 @@ public class AlgoritmoGenetico {
             inicio = fim;
             fim = temp;
         }
-
-        Cidade[] filho = new Cidade[n];
-        Set<Cidade> usadas = new HashSet<>();
-
-        for (int i = inicio; i <= fim; i++) {
-            filho[i] = pai1.cidadeEm(i);
-            usadas.add(filho[i]);
-        }
-
-        int pos = (fim + 1) % n;
-        for (int k = 0; k < n; k++) {
-            Cidade c = pai2.cidadeEm((fim + 1 + k) % n);
-            if (!usadas.contains(c)) {
-                filho[pos] = c;
-                pos = (pos + 1) % n;
-            }
-        }
-
-        return new Rota(List.of(filho));
+        return Cruzamento.pmx(pai1, pai2, inicio, fim);
     }
 
-    /** Mutação por troca: devolve uma NOVA rota com duas cidades trocadas. */
+    /**
+     * Mutação gene a gene: cada posição tem chance "taxaMutacao" de sofrer
+     * a mutação (troca ou inversão) junto com outra posição sorteada.
+     * Devolve uma NOVA rota (ou a mesma, se nada mudou).
+     */
     private Rota mutar(Rota rota) {
-        if (random.nextDouble() >= taxaMutacao) {
-            return rota; // sem mutação
-        }
         List<Cidade> cidades = new ArrayList<>(rota.getCidades());
-        int i = random.nextInt(cidades.size());
-        int j = random.nextInt(cidades.size());
-        Collections.swap(cidades, i, j);
-        return new Rota(cidades);
+        boolean mudou = false;
+        for (int i = 0; i < cidades.size(); i++) {
+            if (random.nextDouble() < taxaMutacao) {
+                int j = random.nextInt(cidades.size() - 1);
+                if (j >= i) {
+                    j++; // garante j != i, senão a mutação não mudaria nada
+                }
+                Mutacao.aplicar(tipoMutacao, cidades, i, j);
+                mudou = true;
+            }
+        }
+        return mudou ? rota.comOrdem(cidades) : rota;
     }
 
     private Rota melhorDe(List<Rota> populacao) {
-        return Collections.min(populacao, Comparator.comparingDouble(Rota::distanciaTotal));
+        return Collections.min(populacao, Comparator.comparingDouble(Rota::custo));
     }
 }
