@@ -20,20 +20,21 @@ public class Main {
 
         // 4. cada volta do laço é uma execução; o botão Reiniciar começa a próxima
         while (true) {
-            // semente: a digitada, ou uma sorteada (mostrada no título para poder repetir a execução)
-            long semente = parametros.semente() != null ? parametros.semente() : new Random().nextInt(1_000_000);
-            tela.prepararNovaExecucao("Caixeiro-viajante com Algoritmo Genético — semente " + semente);
+            // semente: a digitada, ou uma sorteada se for 0 (mostrada no título para poder repetir a execução)
+            int semente = parametros.semente();
+            if (semente == 0) {
+                semente = 1 + new Random().nextInt(999999);
+            }
+            tela.prepararNovaExecucao("Caixeiro-viajante com Algoritmo Genético - semente " + semente);
             AlgoritmoGenetico ag = new AlgoritmoGenetico(parametros, new Random(semente));
 
             try {
                 // a tela acompanha o algoritmo (ver Acompanhamento)
-                AlgoritmoGenetico.Resultado resultado = ag.executar(grafo, tela);
+                Rota melhor = ag.executar(grafo, tela);
 
                 // o fim: melhor rota em destaque na tela (e no terminal)
-                tela.mostrarResultado(resultado);
-                System.out.printf("Fim na geração %d — critério: %s — %.0f%% da população na mesma rota%n",
-                        resultado.geracoes(), resultado.motivo(), resultado.convergencia() * 100);
-                System.out.println("Melhor rota encontrada: " + resultado.melhor());
+                tela.mostrarResultado(melhor);
+                System.out.println("Melhor rota encontrada: " + melhor);
 
                 tela.aguardarReinicio();
             } catch (Controle.Reiniciado e) {

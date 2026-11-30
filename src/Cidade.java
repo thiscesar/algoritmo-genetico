@@ -1,14 +1,14 @@
 /**
  * Um nó do grafo. Tem um número (o rótulo do enunciado: 1, 2, 3, 4, 8...)
- * e uma posição (x, y), usada só para desenhar.
+ * e uma posição (x, y) em pixels, usada só para desenhar.
  * Quanto custa ir de uma cidade a outra quem sabe é o Grafo.
  */
 public class Cidade {
     private final int id;
-    private final float x;
-    private final float y;
+    private final int x;
+    private final int y;
 
-    public Cidade(int id, float x, float y) {
+    public Cidade(int id, int x, int y) {
         this.id = id;
         this.x = x;
         this.y = y;
@@ -18,11 +18,11 @@ public class Cidade {
         return id;
     }
 
-    public float getX() {
+    public int getX() {
         return x;
     }
 
-    public float getY() {
+    public int getY() {
         return y;
     }
 

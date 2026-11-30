@@ -8,31 +8,9 @@ import java.util.List;
  */
 public final class Mutacao {
 
-    public enum Tipo {
-        TROCA("Troca"),
-        INVERSAO("Inversão");
-
-        private final String rotulo;
-
-        Tipo(String rotulo) {
-            this.rotulo = rotulo;
-        }
-
-        @Override
-        public String toString() {
-            return rotulo;
-        }
-    }
+    public enum Tipo { TROCA, INVERSAO }
 
     private Mutacao() {
-    }
-
-    public static void aplicar(Tipo tipo, List<Cidade> cidades, int i, int j) {
-        if (tipo == Tipo.INVERSAO) {
-            inversao(cidades, i, j);
-        } else {
-            troca(cidades, i, j);
-        }
     }
 
     /**

@@ -30,20 +30,23 @@ public final class Grafo {
         }
     }
 
-    /** O grafo do enunciado (atividade-ag-pcv.pdf). As posições imitam o desenho do PDF. */
+    /**
+     * O grafo do enunciado (atividade-ag-pcv.pdf).
+     * As posições (x, y) já são em pixels da tela e imitam o desenho do PDF.
+     */
     public static Grafo doTrabalho() {
         Grafo g = new Grafo(14);
 
-        g.adicionarCidade(1, 300, 340);
-        g.adicionarCidade(2, 328, 255);
-        g.adicionarCidade(3, 437, 230);
-        g.adicionarCidade(4, 556, 217);
-        g.adicionarCidade(8, 410, 355);
-        g.adicionarCidade(9, 515, 315);
-        g.adicionarCidade(10, 620, 340);
-        g.adicionarCidade(12, 350, 438);
-        g.adicionarCidade(13, 483, 440);
-        g.adicionarCidade(14, 578, 448);
+        g.adicionarCidade(1, 80, 380);
+        g.adicionarCidade(2, 136, 210);
+        g.adicionarCidade(3, 354, 160);
+        g.adicionarCidade(4, 592, 134);
+        g.adicionarCidade(8, 300, 410);
+        g.adicionarCidade(9, 510, 330);
+        g.adicionarCidade(10, 720, 330);
+        g.adicionarCidade(12, 180, 576);
+        g.adicionarCidade(13, 446, 580);
+        g.adicionarCidade(14, 636, 596);
 
         g.adicionarAresta(1, 2, 20);
         g.adicionarAresta(1, 8, 29);
@@ -70,7 +73,7 @@ public final class Grafo {
         return g;
     }
 
-    private void adicionarCidade(int id, float x, float y) {
+    private void adicionarCidade(int id, int x, int y) {
         cidades.put(id, new Cidade(id, x, y));
     }
 

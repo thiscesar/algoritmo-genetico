@@ -2,7 +2,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
 
 /**
  * Um indivíduo: uma ordem de visita às cidades.
@@ -64,18 +63,6 @@ public final class Rota {
         return custo < Grafo.CUSTO_INFINITO;
     }
 
-    /** Quantas ligações do caminho não existem no grafo (cada uma custou CUSTO_INFINITO). */
-    public int ligacoesInexistentes() {
-        int total = 0;
-        List<Cidade> caminho = getCaminhoCompleto();
-        for (int i = 0; i < caminho.size() - 1; i++) {
-            if (!grafo.temAresta(caminho.get(i), caminho.get(i + 1))) {
-                total++;
-            }
-        }
-        return total;
-    }
-
     public int tamanho() {
         return cidades.size();
     }
@@ -100,20 +87,14 @@ public final class Rota {
 
     /** Ex.: "1,2,3,4,9,10,14,13,12,8,1" */
     public String caminhoComoTexto() {
-        return getCaminhoCompleto().stream().map(Cidade::toString).collect(Collectors.joining(","));
-    }
-
-    /**
-     * Identifica o ciclo, sem importar o sentido: 1,2,3,...,8,1 e 1,8,...,3,2,1 dão a mesma chave.
-     * Truque: das duas leituras, usa sempre a que começa pela cidade de número menor
-     * (a 1ª e a última do meio nunca são a mesma, então só uma das leituras serve).
-     */
-    public String chaveCiclo() {
-        List<Cidade> sentido = new ArrayList<>(cidades);
-        if (sentido.get(0).getId() > sentido.get(sentido.size() - 1).getId()) {
-            Collections.reverse(sentido);
+        String texto = "";
+        for (Cidade c : getCaminhoCompleto()) {
+            if (!texto.isEmpty()) {
+                texto += ",";
+            }
+            texto += c.getId();
         }
-        return sentido.toString();
+        return texto;
     }
 
     @Override
