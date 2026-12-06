@@ -57,7 +57,7 @@ public class Rota {
     }
 
     public List<Cidade> getCidades() {
-        return cidades; // seguro: a lista não pode ser modificada
+        return cidades;
     }
 
     public List<Cidade> getCaminhoCompleto() {
